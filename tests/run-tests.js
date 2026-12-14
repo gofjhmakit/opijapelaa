@@ -315,14 +315,24 @@ for (i = 0; i < N; i++) {
 }
 
 /* ---------------- animal babies ("Eläinten poikaset") ---------------- */
-ok(Hub.babies.PAIRS.length >= 10, "babies pool (" + Hub.babies.PAIRS.length + ")");
+ok(Hub.babies.PAIRS.length >= 18, "babies pool (" + Hub.babies.PAIRS.length + ")");
 noDup(Hub.babies.PAIRS.map(function (p) { return p.baby; }), "baby words unique");
+noDup(Hub.babies.PAIRS.map(function (p) { return p.a; }), "adult names unique");
+ok(Hub.babies.PAIRS.every(function (p) { return p.a && p.gen && p.baby; }), "babies pairs have a/gen/baby");
+var babFwd = false, babRev = false;
 for (i = 0; i < N; i++) {
   var bb = Hub.babies.make();
   ok(bb.options.length === 3 && distinct(bb.options), "babies 3 distinct options");
   ok(bb.options.indexOf(bb.answer) >= 0, "babies options include answer");
-  ok(/poikanen on\?$/.test(bb.q), "babies question formatted: " + bb.q);
+  if (bb.reverse) {
+    babRev = true;
+    ok(/^Minkä eläimen poikanen on .+\?$/.test(bb.q), "babies reverse question: " + bb.q);
+  } else {
+    babFwd = true;
+    ok(/poikanen on\?$/.test(bb.q), "babies forward question: " + bb.q);
+  }
 }
+ok(babFwd && babRev, "babies asks both directions");
 
 /* ---------------- content validation ---------------- */
 function noDup(arr, label) { ok(distinct(arr), label + " has no duplicates"); }

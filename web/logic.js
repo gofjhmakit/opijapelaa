@@ -738,7 +738,66 @@
       { s: "Pingviini asuu kuumassa viidakossa.", t: false },
       { s: "Kissa nukkuu meren pohjassa.", t: false },
       { s: "Sade putoaa ylöspäin.", t: false },
-      { s: "Possu lentää avaruuteen koulubussilla.", t: false }
+      { s: "Possu lentää avaruuteen koulubussilla.", t: false },
+      { s: "Kissa pesee itseään kielellä.", t: true },
+      { s: "Mehiläiset asuvat pesässä.", t: true },
+      { s: "Kirahvi syö lehtiä puista.", t: true },
+      { s: "Sammakko elää veden lähellä.", t: true },
+      { s: "Lumiukko tehdään lumesta.", t: true },
+      { s: "Pingviini osaa uida.", t: true },
+      { s: "Karhu nukkuu talviunta.", t: true },
+      { s: "Orava kerää käpyjä.", t: true },
+      { s: "Aurinko on kuuma.", t: true },
+      { s: "Lehmä syö heinää.", t: true },
+      { s: "Linnut rakentavat pesiä.", t: true },
+      { s: "Kesällä on lämmin.", t: true },
+      { s: "Hämähäkki kutoo seitin.", t: true },
+      { s: "Pupu syö porkkanoita.", t: true },
+      { s: "Kuu näkyy taivaalla yöllä.", t: true },
+      { s: "Jäätelö sulaa auringossa.", t: true },
+      { s: "Kengät laitetaan jalkaan.", t: true },
+      { s: "Hattu laitetaan päähän.", t: true },
+      { s: "Hampaat pestään hammasharjalla.", t: true },
+      { s: "Koira heiluttaa häntää.", t: true },
+      { s: "Kukat tarvitsevat vettä.", t: true },
+      { s: "Talvella voi hiihtää.", t: true },
+      { s: "Mehiläisellä on siivet.", t: true },
+      { s: "Kala voi elää akvaariossa.", t: true },
+      { s: "Vesi on märkää.", t: true },
+      { s: "Tuli on kuumaa.", t: true },
+      { s: "Yöllä on pimeää.", t: true },
+      { s: "Sitruuna on keltainen.", t: true },
+      { s: "Lintu munii munia pesään.", t: true },
+      { s: "Kissa osaa ajaa polkupyörää.", t: false },
+      { s: "Kala asuu puussa.", t: false },
+      { s: "Norsu mahtuu taskuun.", t: false },
+      { s: "Pingviini asuu aavikolla.", t: false },
+      { s: "Karhu on pienempi kuin muurahainen.", t: false },
+      { s: "Omena on neliön muotoinen.", t: false },
+      { s: "Pupu puhuu ihmiskieltä.", t: false },
+      { s: "Meri on tehty limsasta.", t: false },
+      { s: "Kuu laulaa lauluja yöllä.", t: false },
+      { s: "Kengät laitetaan käteen.", t: false },
+      { s: "Hattu laitetaan jalkaan.", t: false },
+      { s: "Hampaat pestään ketsupilla.", t: false },
+      { s: "Lehmä lentää pilvien yllä.", t: false },
+      { s: "Kirahvilla on kahdeksan kaulaa.", t: false },
+      { s: "Auto juo maitoa aamiaiseksi.", t: false },
+      { s: "Talo kävelee kauppaan.", t: false },
+      { s: "Kissa haukkuu kuin koira.", t: false },
+      { s: "Porkkana kasvaa pilvessä.", t: false },
+      { s: "Kana lypsää maitoa.", t: false },
+      { s: "Lumi on makeaa karkkia.", t: false },
+      { s: "Banaani juoksee karkuun.", t: false },
+      { s: "Kala kiipeää vuorelle.", t: false },
+      { s: "Pöllö paistaa taivaalla kuin aurinko.", t: false },
+      { s: "Sika soittaa pianoa.", t: false },
+      { s: "Sataa karkkia taivaalta.", t: false },
+      { s: "Hevonen nukkuu puun oksalla.", t: false },
+      { s: "Jäätelö kasvaa pensaassa.", t: false },
+      { s: "Kivi osaa laulaa.", t: false },
+      { s: "Muurahainen on isompi kuin talo.", t: false },
+      { s: "Possu lentää ilmapallolla.", t: false }
     ],
     _pick: null,
     make: function () {
@@ -750,35 +809,49 @@
   };
 
   /* ---------- "Eläinten poikaset" (animal babies) ---------- */
+  /* Asked both ways: adult -> baby and baby -> adult (doubles the variety and
+     makes the compound names un-guessable in the reverse direction). */
   Hub.babies = {
     PAIRS: [
-      { gen: "Lehmän", baby: "vasikka" },
-      { gen: "Hevosen", baby: "varsa" },
-      { gen: "Sian", baby: "porsas" },
-      { gen: "Lampaan", baby: "karitsa" },
-      { gen: "Kanan", baby: "tipu" },
-      { gen: "Koiran", baby: "pentu" },
-      { gen: "Sammakon", baby: "nuijapää" },
-      { gen: "Hirven", baby: "vasa" },
-      { gen: "Vuohen", baby: "kili" },
-      { gen: "Ankan", baby: "ankanpoikanen" },
-      { gen: "Perhosen", baby: "toukka" },
-      { gen: "Ketun", baby: "kettupentu" },
-      { gen: "Suden", baby: "sudenpentu" },
-      { gen: "Karhun", baby: "karhunpentu" }
+      { a: "lehmä",    gen: "Lehmän",    baby: "vasikka" },
+      { a: "hevonen",  gen: "Hevosen",   baby: "varsa" },
+      { a: "sika",     gen: "Sian",      baby: "porsas" },
+      { a: "lammas",   gen: "Lampaan",   baby: "karitsa" },
+      { a: "kana",     gen: "Kanan",     baby: "tipu" },
+      { a: "vuohi",    gen: "Vuohen",    baby: "kili" },
+      { a: "sammakko", gen: "Sammakon",  baby: "nuijapää" },
+      { a: "perhonen", gen: "Perhosen",  baby: "toukka" },
+      { a: "hirvi",    gen: "Hirven",    baby: "vasa" },
+      { a: "hylje",    gen: "Hylkeen",   baby: "kuutti" },
+      { a: "koira",    gen: "Koiran",    baby: "koiranpentu" },
+      { a: "kissa",    gen: "Kissan",    baby: "kissanpentu" },
+      { a: "kettu",    gen: "Ketun",     baby: "kettupentu" },
+      { a: "susi",     gen: "Suden",     baby: "sudenpentu" },
+      { a: "karhu",    gen: "Karhun",    baby: "karhunpentu" },
+      { a: "leijona",  gen: "Leijonan",  baby: "leijonanpentu" },
+      { a: "ankka",    gen: "Ankan",     baby: "ankanpoikanen" },
+      { a: "orava",    gen: "Oravan",    baby: "oravanpoikanen" },
+      { a: "pöllö",    gen: "Pöllön",    baby: "pöllönpoikanen" },
+      { a: "jänis",    gen: "Jäniksen",  baby: "jäniksenpoikanen" },
+      { a: "norsu",    gen: "Norsun",    baby: "norsunpoikanen" },
+      { a: "kala",     gen: "Kalan",     baby: "kalanpoikanen" }
     ],
     _pick: null,
     make: function () {
       var P = Hub.babies.PAIRS;
-      if (!Hub.babies._pick) { Hub.babies._pick = Hub.makePicker(P.length, 6); }
+      if (!Hub.babies._pick) { Hub.babies._pick = Hub.makePicker(P.length, 8); }
       var ti = Hub.babies._pick();
-      var answer = P[ti].baby, opts = [answer], guard = 0;
+      var reverse = (Hub.rnd(2) === 1);
+      var key = reverse ? "a" : "baby";
+      var answer = P[ti][key], opts = [answer], guard = 0;
       while (opts.length < 3 && guard < 200) {
         guard++;
-        var b = P[Hub.rnd(P.length)].baby;
-        if (opts.indexOf(b) < 0) { opts.push(b); }
+        var c = P[Hub.rnd(P.length)][key];
+        if (opts.indexOf(c) < 0) { opts.push(c); }
       }
-      return { q: P[ti].gen + " poikanen on?", answer: answer, options: Hub.shuffle(opts) };
+      var q = reverse ? ("Minkä eläimen poikanen on " + P[ti].baby + "?")
+                      : (P[ti].gen + " poikanen on?");
+      return { q: q, answer: answer, options: Hub.shuffle(opts), reverse: reverse };
     }
   };
 
