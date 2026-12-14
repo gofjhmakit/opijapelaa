@@ -628,6 +628,160 @@
     }
   };
 
+  /* ---------- "Tähtikuviot" (constellations) ---------- */
+  /* Star coords are 0..100 (y downwards). lines join star indices. bright =
+     the famous star, drawn bigger. Finnish names. */
+  Hub.constellations = {
+    LIST: [
+      { name: "Otava", bright: 0,
+        stars: [[82,38],[82,60],[60,66],[58,48],[43,43],[28,37],[13,31]],
+        lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
+      { name: "Pieni karhu", bright: 0,
+        stars: [[16,24],[26,34],[36,44],[48,52],[46,70],[68,72],[66,54]],
+        lines: [[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]] },
+      { name: "Orion", bright: 0,
+        stars: [[30,22],[62,24],[40,50],[48,52],[56,54],[32,82],[64,80]],
+        lines: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]] },
+      { name: "Kassiopeia", bright: 2,
+        stars: [[12,42],[30,60],[48,40],[66,62],[84,42]],
+        lines: [[0,1],[1,2],[2,3],[3,4]] },
+      { name: "Joutsen", bright: 0,
+        stars: [[50,14],[50,40],[50,64],[50,84],[26,44],[74,42]],
+        lines: [[0,1],[1,2],[2,3],[4,1],[1,5]] },
+      { name: "Härkä", bright: 2,
+        stars: [[18,34],[34,46],[50,54],[64,46],[80,32]],
+        lines: [[0,1],[1,2],[2,3],[3,4]] },
+      { name: "Skorpioni", bright: 2,
+        stars: [[20,24],[30,30],[40,40],[48,54],[52,70],[64,78],[76,74],[82,62]],
+        lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
+      { name: "Leijona", bright: 0,
+        stars: [[26,66],[28,50],[36,36],[50,32],[64,40],[84,52],[70,66]],
+        lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]] },
+      { name: "Kolmio", bright: -1,
+        stars: [[26,42],[80,36],[52,74]],
+        lines: [[0,1],[1,2],[2,0]] },
+      { name: "Delfiini", bright: -1,
+        stars: [[52,32],[66,40],[60,54],[46,48],[36,62]],
+        lines: [[0,1],[1,2],[2,3],[3,0],[3,4]] }
+    ],
+    _pick: null,
+    make: function () {
+      var L = Hub.constellations.LIST;
+      if (!Hub.constellations._pick) { Hub.constellations._pick = Hub.makePicker(L.length, 4); }
+      var ci = Hub.constellations._pick();
+      var c = L[ci], opts = [c.name], guard = 0;
+      while (opts.length < 3 && guard < 200) {
+        guard++;
+        var n = L[Hub.rnd(L.length)].name;
+        if (opts.indexOf(n) < 0) { opts.push(n); }
+      }
+      return { stars: c.stars, lines: c.lines, bright: c.bright,
+               answer: c.name, options: Hub.shuffle(opts) };
+    }
+  };
+
+  /* ---------- "Totta vai tarua?" (true or silly) ---------- */
+  Hub.truefalse = {
+    ITEMS: [
+      { s: "Kala ui vedessä.", t: true },
+      { s: "Aurinko paistaa päivällä.", t: true },
+      { s: "Lumi on kylmää.", t: true },
+      { s: "Lehmä sanoo muu.", t: true },
+      { s: "Koira haukkuu.", t: true },
+      { s: "Mehiläinen tekee hunajaa.", t: true },
+      { s: "Banaani on keltainen.", t: true },
+      { s: "Kissalla on neljä jalkaa.", t: true },
+      { s: "Linnut osaavat lentää.", t: true },
+      { s: "Hämähäkillä on kahdeksan jalkaa.", t: true },
+      { s: "Kirahvilla on pitkä kaula.", t: true },
+      { s: "Norsu on iso eläin.", t: true },
+      { s: "Omena kasvaa puussa.", t: true },
+      { s: "Pupu hyppii.", t: true },
+      { s: "Tähdet näkyvät yöllä.", t: true },
+      { s: "Mansikka on punainen.", t: true },
+      { s: "Ankka osaa uida.", t: true },
+      { s: "Hunaja on makeaa.", t: true },
+      { s: "Sitruuna on hapan.", t: true },
+      { s: "Talvella sataa lunta.", t: true },
+      { s: "Kukko kiekuu aamulla.", t: true },
+      { s: "Nukumme yöllä.", t: true },
+      { s: "Kirjassa on sivuja.", t: true },
+      { s: "Meressä on paljon vettä.", t: true },
+      { s: "Sammakko hyppii.", t: true },
+      { s: "Jäätelö on kylmää.", t: true },
+      { s: "Kala osaa lentää.", t: false },
+      { s: "Lehmä ajaa autoa.", t: false },
+      { s: "Aurinko paistaa yöllä.", t: false },
+      { s: "Kissa sanoo muu.", t: false },
+      { s: "Lumi on kuumaa.", t: false },
+      { s: "Norsu on pieni kuin hiiri.", t: false },
+      { s: "Banaani on sininen.", t: false },
+      { s: "Koira puhuu puhelimessa.", t: false },
+      { s: "Pupulla on kahdeksan jalkaa.", t: false },
+      { s: "Kala kävelee maalla.", t: false },
+      { s: "Puut kasvavat taivaalla.", t: false },
+      { s: "Kivi osaa uida.", t: false },
+      { s: "Hevonen lentää siivillä.", t: false },
+      { s: "Jäätelö on kuumaa.", t: false },
+      { s: "Sammakko laulaa oopperaa.", t: false },
+      { s: "Porkkana on sininen.", t: false },
+      { s: "Kana munii suklaamunia.", t: false },
+      { s: "Kirahvilla on lyhyt kaula.", t: false },
+      { s: "Meri on täynnä mehua.", t: false },
+      { s: "Auto syö puuroa.", t: false },
+      { s: "Talo osaa kävellä.", t: false },
+      { s: "Hiiri on isompi kuin norsu.", t: false },
+      { s: "Aurinko on kylmä.", t: false },
+      { s: "Etana on nopein eläin.", t: false },
+      { s: "Kuu on tehty juustosta.", t: false },
+      { s: "Lehmä kiipeää puuhun.", t: false },
+      { s: "Pingviini asuu kuumassa viidakossa.", t: false },
+      { s: "Kissa nukkuu meren pohjassa.", t: false },
+      { s: "Sade putoaa ylöspäin.", t: false },
+      { s: "Possu lentää avaruuteen koulubussilla.", t: false }
+    ],
+    _pick: null,
+    make: function () {
+      var I = Hub.truefalse.ITEMS;
+      if (!Hub.truefalse._pick) { Hub.truefalse._pick = Hub.makePicker(I.length, 12); }
+      var it = I[Hub.truefalse._pick()];
+      return { text: it.s, answer: it.t ? "totta" : "tarua", options: ["totta", "tarua"] };
+    }
+  };
+
+  /* ---------- "Eläinten poikaset" (animal babies) ---------- */
+  Hub.babies = {
+    PAIRS: [
+      { gen: "Lehmän", baby: "vasikka" },
+      { gen: "Hevosen", baby: "varsa" },
+      { gen: "Sian", baby: "porsas" },
+      { gen: "Lampaan", baby: "karitsa" },
+      { gen: "Kanan", baby: "tipu" },
+      { gen: "Koiran", baby: "pentu" },
+      { gen: "Sammakon", baby: "nuijapää" },
+      { gen: "Hirven", baby: "vasa" },
+      { gen: "Vuohen", baby: "kili" },
+      { gen: "Ankan", baby: "ankanpoikanen" },
+      { gen: "Perhosen", baby: "toukka" },
+      { gen: "Ketun", baby: "kettupentu" },
+      { gen: "Suden", baby: "sudenpentu" },
+      { gen: "Karhun", baby: "karhunpentu" }
+    ],
+    _pick: null,
+    make: function () {
+      var P = Hub.babies.PAIRS;
+      if (!Hub.babies._pick) { Hub.babies._pick = Hub.makePicker(P.length, 6); }
+      var ti = Hub.babies._pick();
+      var answer = P[ti].baby, opts = [answer], guard = 0;
+      while (opts.length < 3 && guard < 200) {
+        guard++;
+        var b = P[Hub.rnd(P.length)].baby;
+        if (opts.indexOf(b) < 0) { opts.push(b); }
+      }
+      return { q: P[ti].gen + " poikanen on?", answer: answer, options: Hub.shuffle(opts) };
+    }
+  };
+
   root.Hub = Hub;
   if (typeof module !== "undefined" && module.exports) module.exports = Hub;
 })(typeof window !== "undefined" ? window : this);

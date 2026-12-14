@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tähtikuviot</title>
+<link rel="stylesheet" href="hub.css">
+  <script src="ui.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn-back" href="index.html">&#8592; Takaisin</a>
+    <div class="stars"><span id="starCount">0</span> <span class="s">&#9733;</span></div>
+  </div>
+
+  <div class="card">
+    <p style="font-size:24px;color:#7a7a8c;margin:0 0 10px 0;">Mik&auml; t&auml;htikuvio t&auml;m&auml; on?</p>
+    <div id="sky"></div>
+  </div>
+
+  <div class="answers" id="answers"></div>
+  <div id="feedback" class="feedback">&nbsp;</div>
+</div>
+
+<script src="logic.js"></script>
+<script src="celebrate.js"></script>
+<script type="text/javascript">
+(function () {
+  "use strict";
+  var stars = 0, locked = false, answer = "";
+  try { var sv = window.localStorage.getItem("hub_stars"); if (sv) { stars = parseInt(sv,10)||0; } } catch (e) {}
+
+  var el = {
+    sky: document.getElementById("sky"),
+    ans: document.getElementById("answers"),
+    fb: document.getElementById("feedback"),
+    star: document.getElementById("starCount")
+  };
+  el.star.innerHTML = String(stars);
+
+  function skySVG(cstars, lines, bright){
+    var s = '<svg viewBox="0 0 100 100" width="280" height="280" style="width:280px;height:280px;max-width:86%;">';
+    s += '<rect x="0" y="0" width="100" height="100" rx="8" fill="#0b1030"/>';
+    // a few faint background stars (fixed positions, decorative)
+    var bg = [[8,12],[22,78],[88,20],[72,88],[92,62],[14,46],[60,10],[40,90]];
+    for (var k=0;k<bg.length;k++){
+      s += '<circle cx="'+bg[k][0]+'" cy="'+bg[k][1]+'" r="0.6" fill="#fff" fill-opacity="0.35"/>';
+    }
+    // constellation lines
+    for (var i=0;i<lines.length;i++){
+      var a = cstars[lines[i][0]], b = cstars[lines[i][1]];
+      s += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#6a7bc0" stroke-width="0.6" stroke-linecap="round"/>';
+    }
+    // constellation stars
+    for (var j=0;j<cstars.length;j++){
+      if (j === bright){
+        s += '<circle cx="'+cstars[j][0]+'" cy="'+cstars[j][1]+'" r="3.4" fill="#ffe08a" fill-opacity="0.35"/>';
+        s += '<circle cx="'+cstars[j][0]+'" cy="'+cstars[j][1]+'" r="2.3" fill="#ffe9a8"/>';
+      } else {
+        s += '<circle cx="'+cstars[j][0]+'" cy="'+cstars[j][1]+'" r="1.7" fill="#ffffff"/>';
+      }
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function newQuestion(){
+    locked = false;
+    el.fb.className = "feedback"; el.fb.innerHTML = "&nbsp;";
+    var q = window.Hub.constellations.make();
+    answer = q.answer;
+    el.sky.innerHTML = skySVG(q.stars, q.lines, q.bright);
+    el.ans.innerHTML = "";
+    for (var m=0;m<q.options.length;m++){
+      var b = document.createElement("button");
+      b.className = "answer";
+      b.style.width = "auto"; b.style.minWidth = "150px"; b.style.padding = "0 22px";
+      b.style.fontSize = "30px";
+      b.innerHTML = q.options[m];
+      b.setAttribute("data-v", q.options[m]);
+      b.onclick = onAnswer;
+      el.ans.appendChild(b);
+    }
+  }
+
+  function onAnswer(){
+    if (locked) return;
+    if (this.getAttribute("data-v") === answer){
+      locked = true;
+      this.className = "answer good";
+      el.fb.className = "feedback ok"; el.fb.innerHTML = "Oikein! &#9733;";
+      stars++; el.star.innerHTML = String(stars);
+      try { window.localStorage.setItem("hub_stars", String(stars)); } catch(e){}
+      try { if (window.celebrate) window.celebrate(); } catch(e){}
+      setTimeout(newQuestion, 1300);
+    } else {
+      this.className = "answer bad";
+      el.fb.className = "feedback no"; el.fb.innerHTML = "Yrit&auml; uudelleen";
+    }
+  }
+
+  newQuestion();
+  setTimeout(function(){ window.scrollTo(0,1); }, 200);
+})();
+</script>
+</body>
+</html>

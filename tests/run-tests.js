@@ -282,6 +282,48 @@ for (i = 0; i < N; i++) {
   });
 }
 
+/* ---------------- constellations ("Tähtikuviot") ---------------- */
+ok(Hub.constellations.LIST.length >= 6, "constellations pool (" + Hub.constellations.LIST.length + ")");
+noDup(Hub.constellations.LIST.map(function (c) { return c.name; }), "constellation names unique");
+Hub.constellations.LIST.forEach(function (c) {
+  ok(c.stars.length >= 3, "constellation has >= 3 stars: " + c.name);
+  ok(c.stars.every(function (p) { return p.length === 2 && p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100; }), "constellation star coords in range: " + c.name);
+  ok(c.lines.every(function (ln) {
+    return ln.length === 2 && ln[0] >= 0 && ln[0] < c.stars.length && ln[1] >= 0 && ln[1] < c.stars.length;
+  }), "constellation lines reference valid stars: " + c.name);
+});
+for (i = 0; i < N; i++) {
+  var co = Hub.constellations.make();
+  ok(co.options.length === 3 && distinct(co.options), "constellations 3 distinct options");
+  ok(co.options.indexOf(co.answer) >= 0, "constellations options include answer");
+  ok(co.stars && co.lines, "constellations returns stars+lines");
+}
+
+/* ---------------- true/false ("Totta vai tarua?") ---------------- */
+ok(Hub.truefalse.ITEMS.length >= 30, "true/false pool (" + Hub.truefalse.ITEMS.length + ")");
+noDup(Hub.truefalse.ITEMS.map(function (x) { return x.s; }), "true/false statements unique");
+ok(Hub.truefalse.ITEMS.some(function (x) { return x.t === true; }) &&
+   Hub.truefalse.ITEMS.some(function (x) { return x.t === false; }), "true/false has both true and false");
+Hub.truefalse.ITEMS.forEach(function (x) {
+  ok(typeof x.s === "string" && /[.!?]$/.test(x.s), "true/false statement well-formed: " + x.s);
+  ok(typeof x.t === "boolean", "true/false has boolean: " + x.s);
+});
+for (i = 0; i < N; i++) {
+  var tf = Hub.truefalse.make();
+  ok(tf.answer === "totta" || tf.answer === "tarua", "true/false answer valid");
+  ok(tf.options.length === 2 && tf.options.indexOf("totta") >= 0 && tf.options.indexOf("tarua") >= 0, "true/false two options");
+}
+
+/* ---------------- animal babies ("Eläinten poikaset") ---------------- */
+ok(Hub.babies.PAIRS.length >= 10, "babies pool (" + Hub.babies.PAIRS.length + ")");
+noDup(Hub.babies.PAIRS.map(function (p) { return p.baby; }), "baby words unique");
+for (i = 0; i < N; i++) {
+  var bb = Hub.babies.make();
+  ok(bb.options.length === 3 && distinct(bb.options), "babies 3 distinct options");
+  ok(bb.options.indexOf(bb.answer) >= 0, "babies options include answer");
+  ok(/poikanen on\?$/.test(bb.q), "babies question formatted: " + bb.q);
+}
+
 /* ---------------- content validation ---------------- */
 function noDup(arr, label) { ok(distinct(arr), label + " has no duplicates"); }
 noDup(Hub.reading.EASY, "reading.EASY");

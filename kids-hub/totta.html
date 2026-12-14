@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Totta vai tarua?</title>
+<link rel="stylesheet" href="hub.css">
+  <script src="ui.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn-back" href="index.html">&#8592; Takaisin</a>
+    <div class="stars"><span id="starCount">0</span> <span class="s">&#9733;</span></div>
+  </div>
+
+  <div class="card">
+    <p style="font-size:24px;color:#7a7a8c;margin:0 0 10px 0;">Totta vai tarua?</p>
+    <div id="claim" class="sentence" style="padding:14px 6px;"></div>
+  </div>
+
+  <div class="answers" id="answers">
+    <button class="answer" id="btnTrue" data-v="totta"
+      style="width:auto;min-width:200px;padding:0 24px;background:#2f9e44;">Totta</button>
+    <button class="answer" id="btnFalse" data-v="tarua"
+      style="width:auto;min-width:200px;padding:0 24px;background:#e8590c;">Tarua</button>
+  </div>
+  <div id="feedback" class="feedback">&nbsp;</div>
+</div>
+
+<script src="logic.js"></script>
+<script src="celebrate.js"></script>
+<script type="text/javascript">
+(function () {
+  "use strict";
+  var stars = 0, locked = false, answer = "";
+  try { var sv = window.localStorage.getItem("hub_stars"); if (sv) { stars = parseInt(sv,10)||0; } } catch (e) {}
+
+  var el = {
+    claim: document.getElementById("claim"),
+    bt: document.getElementById("btnTrue"),
+    bf: document.getElementById("btnFalse"),
+    fb: document.getElementById("feedback"),
+    star: document.getElementById("starCount")
+  };
+  el.star.innerHTML = String(stars);
+
+  function resetBtn(b, color){
+    b.className = "answer";
+    b.style.background = color;
+  }
+
+  function newQuestion(){
+    locked = false;
+    el.fb.className = "feedback"; el.fb.innerHTML = "&nbsp;";
+    resetBtn(el.bt, "#2f9e44"); resetBtn(el.bf, "#e8590c");
+    var q = window.Hub.truefalse.make();
+    answer = q.answer;
+    el.claim.innerHTML = q.text;
+  }
+
+  function onAnswer(){
+    if (locked) return;
+    if (this.getAttribute("data-v") === answer){
+      locked = true;
+      this.className = "answer good";
+      el.fb.className = "feedback ok"; el.fb.innerHTML = "Oikein! &#9733;";
+      stars++; el.star.innerHTML = String(stars);
+      try { window.localStorage.setItem("hub_stars", String(stars)); } catch(e){}
+      try { if (window.celebrate) window.celebrate(); } catch(e){}
+      setTimeout(newQuestion, 1300);
+    } else {
+      this.className = "answer bad";
+      el.fb.className = "feedback no"; el.fb.innerHTML = "Yrit&auml; uudelleen";
+    }
+  }
+
+  el.bt.onclick = onAnswer;
+  el.bf.onclick = onAnswer;
+
+  newQuestion();
+  setTimeout(function(){ window.scrollTo(0,1); }, 200);
+})();
+</script>
+</body>
+</html>
