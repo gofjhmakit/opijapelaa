@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Piirr&auml;</title>
+<link rel="stylesheet" href="hub.css">
+  <script src="ui.js"></script>
+<style>
+/* Free-draw sketchpad. Old-WebKit-safe: ES5, inline-block (no flex/grid),
+   -webkit- prefixes, canvas 2D (works on Android 4.1), HTML5 Audio via celebrate. */
+#padwrap {
+  margin: 4px auto 8px auto; max-width: 980px;
+  background: #fff; border-radius: 18px; padding: 8px;
+  -webkit-box-shadow: 0 6px 0 rgba(0,0,0,0.08); box-shadow: 0 6px 0 rgba(0,0,0,0.08);
+}
+#pad {
+  display: block; width: 100%; height: auto;
+  background: #fff; border-radius: 10px;
+  -webkit-touch-callout: none;
+}
+/* Takaisin sits top-left, on the same band as the Ääni / Vaalea settings row
+   (which ui.js centres), so it doesn't take its own row. */
+#dback {
+  position: fixed; left: 10px; top: 10px; z-index: 20;
+  padding: 9px 15px; border-radius: 12px;
+  font-size: 18px; font-weight: 800; color: #fff; background: #495057;
+  text-decoration: none;
+}
+#dback:active { -webkit-transform: translateY(2px); transform: translateY(2px); }
+
+#tools { max-width: 980px; margin: 0 auto; text-align: center; }
+.swatch-row { margin: 6px 0; }
+.sw {
+  display: inline-block; vertical-align: middle;
+  width: 46px; height: 46px; margin: 4px; border-radius: 12px;
+  border: 4px solid rgba(0,0,0,0.12);
+}
+.sw.sel { border-color: #212529; }
+.sw.eraser { background: #fff; position: relative; }
+.sw.eraser svg { display: block; margin: 6px auto; }
+.size {
+  display: inline-block; vertical-align: middle;
+  width: 48px; height: 48px; margin: 4px; border-radius: 12px;
+  background: #e9ecef; border: 3px solid #ced4da; text-align: center;
+}
+.size.sel { background: #d0bfff; border-color: #7048e8; }
+.pen {
+  display: inline-block; vertical-align: middle;
+  padding: 9px 14px; margin: 4px 3px; border-radius: 12px;
+  font-size: 17px; font-weight: 800; color: #495057;
+  background: #e9ecef; border: 3px solid #ced4da;
+}
+.pen.sel { color: #fff; background: #7048e8; border-color: #5f3dc4; }
+.pen:active { -webkit-transform: scale(0.96); transform: scale(0.96); }
+.size .dot { display: inline-block; border-radius: 50%; background: #343a40; vertical-align: middle; }
+.tbtn {
+  display: inline-block; vertical-align: middle;
+  padding: 11px 18px; margin: 5px 4px; border-radius: 14px;
+  font-size: 19px; font-weight: 800; color: #495057;
+  background: #e9ecef; border: 3px solid #ced4da;
+}
+.tbtn.save { color: #fff; background: #2f9e44; border-color: #2b8a3e; }
+.tbtn:active { -webkit-transform: scale(0.96); transform: scale(0.96); }
+.sep { display: inline-block; width: 2px; height: 34px; background: #dee2e6; vertical-align: middle; margin: 0 6px; }
+
+/* gallery overlay */
+#gal {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+  background: rgba(45,40,55,0.92); z-index: 99999; display: none;
+  text-align: center; overflow: auto;
+}
+#gal h2 { color: #ffe9a8; font-size: 28px; margin: 18px 0 6px 0; }
+#gal .shelf { padding: 6px 10px 90px 10px; }
+#gal .item { display: inline-block; vertical-align: top; margin: 8px; }
+#gal .item img {
+  display: block; width: 210px; height: auto; background: #fff;
+  border: 5px solid #fff; border-radius: 10px;
+}
+#gal .item .del {
+  display: inline-block; margin-top: 6px; padding: 7px 14px; border-radius: 12px;
+  font-size: 16px; font-weight: 800; color: #fff; background: #e03131; border: none;
+}
+#gal .empty { color: #fff; font-size: 22px; margin-top: 60px; }
+#gal .close {
+  position: fixed; left: 50%; bottom: 16px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  padding: 14px 36px; border-radius: 16px; font-size: 22px; font-weight: 800;
+  color: #fff; background: #495057; border: none;
+}
+@media (max-width: 480px), (max-height: 520px) {
+  #gal .item img { width: 132px; }
+  #dback { padding: 7px 12px; font-size: 15px; top: 8px; left: 8px; }
+}
+</style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fdf6e3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Opi ja pelaa">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <a id="dback" href="index.html">&#8592; Takaisin</a>
+
+  <div id="padwrap">
+    <canvas id="pad" width="760" height="560"></canvas>
+  </div>
+
+  <div id="tools">
+    <div class="swatch-row" id="swatches"></div>
+    <div class="swatch-row" id="pens"></div>
+    <div class="swatch-row" id="sizes"></div>
+    <div class="swatch-row">
+      <span class="tbtn" id="undo">&#8630; Kumoa</span>
+      <span class="tbtn" id="clear">Tyhjenn&auml;</span>
+      <span class="sep"></span>
+      <span class="tbtn save" id="save">&#9733; Tallenna</span>
+      <span class="tbtn" id="open">Galleria</span>
+    </div>
+  </div>
+
+  <div id="gal">
+    <h2>Omat kuvat</h2>
+    <div class="shelf" id="shelf"></div>
+    <button class="close" id="galClose">Takaisin</button>
+  </div>
+</div>
+
+<script src="celebrate.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var COLORS = [
+    "#212529", "#e03131", "#f76707", "#ffd43b", "#2f9e44",
+    "#1c7ed6", "#74c0fc", "#7048e8", "#e64980", "#8a5a2b"
+  ];
+  var SIZES = [6, 16, 30];
+  var GKEY = "hub_draw_gallery";
+  var GMAX = 6;
+
+  var pad = document.getElementById("pad");
+  var ctx = pad.getContext("2d");
+  var W = pad.width, H = pad.height;
+
+  var color = "#212529", size = 16, erasing = false;
+  var drawing = false, lastX = 0, lastY = 0;
+  var undoStack = [];
+  var penType = "kyna", rbIdx = 0, distAcc = 0;
+  var RAINBOW = ["#e03131", "#f76707", "#ffd43b", "#2f9e44", "#1c7ed6", "#7048e8", "#e64980"];
+  var PENS = [{ id: "kyna", label: "Kynä" }, { id: "sateenkaari", label: "Sateenkaari" }, { id: "pisteet", label: "Pisteet" }, { id: "tahti", label: "Tähti" }];
+
+  function paper() { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H); }
+  paper();
+
+  /* ---------- undo ----------
+     Snapshot the canvas AFTER each stroke (when the finger lifts, so there is no
+     lag at the start of a mark on the weak Acer GPU). The stack keeps post-stroke
+     states incl. an initial blank; undo drops the current state and repaints the
+     previous one. */
+  function snapshot() {
+    try {
+      undoStack.push(pad.toDataURL());
+      while (undoStack.length > 9) { undoStack.shift(); }
+    } catch (e) {}
+  }
+  function loadData(data) {
+    var img = new Image();
+    img.onload = function () { paper(); ctx.drawImage(img, 0, 0, W, H); };
+    img.src = data;
+  }
+  function undo() {
+    if (undoStack.length <= 1) { return; }
+    undoStack.pop();
+    loadData(undoStack[undoStack.length - 1]);
+  }
+
+  /* ---------- size the canvas to fill the screen ----------
+     Make the pad as big as the space between the toolbar above it and the tools
+     below, so there is no wasted room (and it adapts to any screen/orientation).
+     Backing pixels match the display size, so drawing stays crisp and un-stretched.
+     Any existing drawing is re-scaled onto the new size. */
+  function fitPad() {
+    var wrap = document.getElementById("padwrap");
+    var tools = document.getElementById("tools");
+    if (!wrap || !tools) { return; }
+    var vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    var dispW = wrap.clientWidth - 16;              /* minus padwrap's 8px padding */
+    if (dispW < 120) { dispW = 120; }
+    if (dispW > 1400) { dispW = 1400; }
+    var top = 150;
+    try { top = wrap.getBoundingClientRect().top; } catch (e) {}
+    var toolsH = tools.offsetHeight || 190;
+    /* leave a comfortable gap under the tools so Save/Clear aren't right against
+       the Android navigation buttons at the very bottom of the screen */
+    var dispH = vh - top - toolsH - 58;
+    if (dispH < 180) { dispH = 180; }
+    if (dispH > 1400) { dispH = 1400; }
+    var bw = Math.round(dispW), bh = Math.round(dispH);
+    if (bw === W && bh === H) { return; }           /* no change -> keep drawing intact */
+    var prev = null;
+    try { prev = pad.toDataURL(); } catch (e) {}
+    pad.width = bw; pad.height = bh; W = bw; H = bh;
+    pad.style.height = dispH + "px";
+    paper();
+    if (prev) { var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, W, H); }; im.src = prev; }
+  }
+
+  /* ---------- drawing ---------- */
+  function posFromEvent(ev) {
+    var r = pad.getBoundingClientRect();
+    var cx, cy;
+    if (ev.touches && ev.touches.length) { cx = ev.touches[0].clientX; cy = ev.touches[0].clientY; }
+    else if (ev.changedTouches && ev.changedTouches.length) { cx = ev.changedTouches[0].clientX; cy = ev.changedTouches[0].clientY; }
+    else { cx = ev.clientX; cy = ev.clientY; }
+    return {
+      x: (cx - r.left) * (W / r.width),
+      y: (cy - r.top) * (H / r.height)
+    };
+  }
+  function pcolor() { return erasing ? "#ffffff" : (penType === "sateenkaari" ? RAINBOW[rbIdx % RAINBOW.length] : color); }
+  function starAt(cx, cy, r, col) {
+    var i, a, rad, x, y; ctx.beginPath();
+    for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; rad = (i % 2 === 0) ? r : r * 0.45; x = cx + rad * Math.cos(a); y = cy + rad * Math.sin(a); if (i === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); } }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+  function stamp(x, y) {
+    if (penType === "tahti" && !erasing) { starAt(x, y, size * 1.1, pcolor()); }
+    else { ctx.beginPath(); ctx.fillStyle = pcolor(); ctx.arc(x, y, size / 2, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function strokeStart(ev) {
+    drawing = true; distAcc = 0;
+    var p = posFromEvent(ev);
+    lastX = p.x; lastY = p.y;
+    stamp(p.x, p.y);   /* a mark so a single tap shows */
+  }
+  function strokeMove(ev) {
+    if (!drawing) { return; }
+    var p = posFromEvent(ev);
+    var dx = p.x - lastX, dy = p.y - lastY, d = Math.sqrt(dx * dx + dy * dy);
+    if (erasing || penType === "kyna" || penType === "sateenkaari") {
+      ctx.strokeStyle = pcolor();
+      ctx.lineWidth = size; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+      if (penType === "sateenkaari" && !erasing) { distAcc += d; if (distAcc > 18) { distAcc = 0; rbIdx++; } }
+    } else {
+      /* pisteet / tahti: stamp spaced marks along the path */
+      distAcc += d;
+      var spacing = (penType === "tahti") ? size * 2.3 : size * 1.5;
+      if (spacing < 10) { spacing = 10; }
+      if (distAcc >= spacing) { distAcc = 0; stamp(p.x, p.y); }
+    }
+    lastX = p.x; lastY = p.y;
+  }
+  function strokeEnd() { if (drawing) { drawing = false; snapshot(); } }
+
+  /* mouse */
+  pad.addEventListener("mousedown", function (e) { strokeStart(e); e.preventDefault(); }, false);
+  pad.addEventListener("mousemove", function (e) { strokeMove(e); }, false);
+  window.addEventListener("mouseup", strokeEnd, false);
+  /* touch (preventDefault stops the page scrolling/zooming while drawing) */
+  pad.addEventListener("touchstart", function (e) { strokeStart(e); e.preventDefault(); }, false);
+  pad.addEventListener("touchmove", function (e) { strokeMove(e); e.preventDefault(); }, false);
+  pad.addEventListener("touchend", function (e) { strokeEnd(); e.preventDefault(); }, false);
+
+  /* ---------- palette + sizes UI ---------- */
+  function buildSwatches() {
+    var row = document.getElementById("swatches"), i;
+    for (i = 0; i < COLORS.length; i++) {
+      (function (c) {
+        var s = document.createElement("span");
+        s.className = "sw" + (c === color ? " sel" : "");
+        s.style.background = c;
+        s.setAttribute("data-c", c);
+        s.onclick = function () { pickColor(c); };
+        row.appendChild(s);
+      })(COLORS[i]);
+    }
+    /* eraser */
+    var er = document.createElement("span");
+    er.className = "sw eraser";
+    er.id = "eraserBtn";
+    er.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="12" width="13" height="8" rx="2" transform="rotate(-30 9 16)" fill="#ff8787" stroke="#c92a2a" stroke-width="1.5"/><rect x="9" y="9" width="10" height="7" rx="2" transform="rotate(-30 14 12)" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.5"/></svg>';
+    er.onclick = pickEraser;
+    row.appendChild(er);
+  }
+  function buildSizes() {
+    var row = document.getElementById("sizes"), i;
+    for (i = 0; i < SIZES.length; i++) {
+      (function (sz, idx) {
+        var b = document.createElement("span");
+        b.className = "size" + (sz === size ? " sel" : "");
+        b.id = "size" + idx;
+        var d = 8 + idx * 10;
+        b.innerHTML = '<span class="dot" style="width:' + d + 'px;height:' + d + 'px;line-height:48px;"></span>';
+        b.style.lineHeight = "48px";
+        b.onclick = function () { pickSize(sz, idx); };
+        row.appendChild(b);
+      })(SIZES[i], i);
+    }
+  }
+  function clearSel(cls) {
+    var i, els = document.getElementsByClassName(cls);
+    for (i = 0; i < els.length; i++) {
+      els[i].className = els[i].className.replace(/\s*sel/g, "");
+    }
+  }
+  function pickColor(c) {
+    color = c; erasing = false;
+    clearSel("sw");
+    var i, els = document.getElementsByClassName("sw");
+    for (i = 0; i < els.length; i++) { if (els[i].getAttribute("data-c") === c) { els[i].className += " sel"; } }
+  }
+  function pickEraser() {
+    erasing = true;
+    clearSel("sw"); clearSel("pen");
+    document.getElementById("eraserBtn").className += " sel";
+  }
+  function pickSize(sz, idx) {
+    size = sz;
+    clearSel("size");
+    document.getElementById("size" + idx).className += " sel";
+  }
+  function buildPens() {
+    var row = document.getElementById("pens"), i;
+    for (i = 0; i < PENS.length; i++) {
+      (function (pn) {
+        var b = document.createElement("span");
+        b.className = "pen" + (pn.id === penType ? " sel" : "");
+        b.setAttribute("data-p", pn.id);
+        b.innerHTML = pn.label;
+        b.onclick = function () { pickPen(pn.id); };
+        row.appendChild(b);
+      })(PENS[i]);
+    }
+  }
+  function pickPen(id) {
+    penType = id; erasing = false; rbIdx = 0;
+    clearSel("pen");
+    var i, els = document.getElementsByClassName("pen");
+    for (i = 0; i < els.length; i++) { if (els[i].getAttribute("data-p") === id) { els[i].className += " sel"; } }
+    /* leaving the eraser: un-highlight it */
+    var er = document.getElementById("eraserBtn"); if (er) { er.className = er.className.replace(/\s*sel/g, ""); }
+  }
+
+  /* ---------- clear ---------- */
+  function clearPad() {
+    paper();
+    snapshot();
+  }
+
+  /* ---------- gallery (downscaled PNGs in localStorage) ---------- */
+  function loadGal() {
+    try { var v = window.localStorage.getItem(GKEY); return v ? JSON.parse(v) : []; }
+    catch (e) { return []; }
+  }
+  function saveGal(arr) {
+    try { window.localStorage.setItem(GKEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function thumb() {
+    /* downscale to keep localStorage small on the old device */
+    var t = document.createElement("canvas");
+    t.width = 480; t.height = Math.round(480 * H / W);
+    var tc = t.getContext("2d");
+    tc.fillStyle = "#ffffff"; tc.fillRect(0, 0, t.width, t.height);
+    tc.drawImage(pad, 0, 0, t.width, t.height);
+    try { return t.toDataURL(); } catch (e) { return null; }
+  }
+  function saveDrawing() {
+    var data = thumb();
+    if (!data) { return; }
+    var arr = loadGal();
+    arr.push(data);
+    while (arr.length > GMAX) { arr.shift(); }
+    saveGal(arr);
+    if (window.celebrate) { try { window.celebrate(); } catch (e) {} }
+  }
+  function renderGallery() {
+    var arr = loadGal(), shelf = document.getElementById("shelf"), i;
+    shelf.innerHTML = "";
+    if (!arr.length) {
+      var e = document.createElement("div"); e.className = "empty";
+      e.innerHTML = "Ei viel&auml; kuvia. Piirr&auml; ja paina Tallenna!";
+      shelf.appendChild(e);
+      return;
+    }
+    for (i = arr.length - 1; i >= 0; i--) {
+      (function (idx) {
+        var it = document.createElement("div"); it.className = "item";
+        var im = document.createElement("img"); im.src = arr[idx];
+        var del = document.createElement("button"); del.className = "del";
+        del.innerHTML = "Poista";
+        del.onclick = function () { var a = loadGal(); a.splice(idx, 1); saveGal(a); renderGallery(); };
+        it.appendChild(im); it.appendChild(del);
+        shelf.appendChild(it);
+      })(i);
+    }
+  }
+  function openGallery() { renderGallery(); document.getElementById("gal").style.display = "block"; }
+  function closeGallery() { document.getElementById("gal").style.display = "none"; }
+
+  /* ---------- wire up ---------- */
+  buildSwatches();
+  buildPens();
+  buildSizes();
+  document.getElementById("undo").onclick = undo;
+  document.getElementById("clear").onclick = clearPad;
+  document.getElementById("save").onclick = saveDrawing;
+  document.getElementById("open").onclick = openGallery;
+  document.getElementById("galClose").onclick = closeGallery;
+
+  fitPad();        /* grow the pad to fill the space (tools now exist to measure) */
+  snapshot();      /* baseline blank state at the fitted size (undo-able first stroke) */
+  /* re-fit after late layout: ui.js settings row injection, font load, rotation */
+  var delays = [60, 250, 600], di;
+  for (di = 0; di < delays.length; di++) { setTimeout(fitPad, delays[di]); }
+  var rT;
+  function onResize() { if (rT) { clearTimeout(rT); } rT = setTimeout(fitPad, 160); }
+  if (window.addEventListener) {
+    window.addEventListener("resize", onResize, false);
+    window.addEventListener("orientationchange", onResize, false);
+  }
+})();
+</script>
+</body>
+</html>

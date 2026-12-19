@@ -95,6 +95,7 @@ h1.title {
 .tile-stars { background: #283593; }
 .tile-truefalse { background: #862e9c; }
 .tile-babies { background: #0b7285; }
+.tile-draw { background: #9c36b5; }
 
 /* color swatch answer buttons */
 .swatch {
