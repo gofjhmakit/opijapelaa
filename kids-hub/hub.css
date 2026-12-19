@@ -186,3 +186,63 @@ h1.title {
 .feedback.no  { color: #e03131; }
 
 .hint { color: #868e96; font-size: 16px; margin-top: 18px; }
+
+/* ================================================================== *
+ * Phones — portrait (<= 480px wide) OR landscape (<= 520px tall).
+ * Everything above is tuned for the 7" Acer tablet and the desktop web.
+ * On a ~360px phone those fixed sizes overflow and force a lot of
+ * scrolling (the equation, the answer tiles, the menu). This block scales
+ * the big SHARED elements down. The two gates catch a phone in either
+ * orientation (portrait ~360px wide; landscape ~360px tall) while never
+ * matching the Acer, whose smallest side is 600px (600x1024), nor a
+ * desktop. Pages that set an element's width/padding inline (the
+ * word-option buttons, the clock/shape SVGs, totta's Totta/Tarua) keep
+ * those inline values — only their shared font/height shrinks here, which
+ * is what we want. (Harmless on the old 4.1 WebKit: it supports media
+ * queries, and at its width it never matches this one anyway.)
+ * ================================================================== */
+@media (max-width: 480px), (max-height: 520px) {
+  .wrap { padding: 10px 10px 22px 10px; }
+
+  h1.title { font-size: 27px; margin: 4px 0 2px 0; }
+  .subtitle { font-size: 14px; margin-bottom: 8px; }
+
+  .bar { min-height: 44px; margin-bottom: 6px; }
+  .btn-back { padding: 9px 13px; font-size: 16px; border-radius: 11px; }
+  .stars { padding: 9px 12px; font-size: 17px; border-radius: 11px; }
+
+  /* settings row (Ääni / Vaalea) */
+  .settings { margin: 4px 0 2px 0; }
+  .set-btn { padding: 6px 10px; margin: 0 3px; font-size: 14px; border-radius: 11px; }
+  .set-btn svg { width: 15px; height: 15px; margin-right: 4px; }
+
+  /* Menu: two compact columns instead of one giant single column */
+  .tile { width: 47%; min-width: 0; margin: 6px 1.2%; padding: 15px 8px; border-radius: 20px; }
+  .tile .ico { width: 68px; height: 68px; margin-bottom: 6px; }
+  .tile .label { font-size: 20px; }
+
+  /* mode + range toggle rows */
+  .modes { margin: 2px 0 8px 0; }
+  .mode-btn { padding: 7px 13px; margin: 3px 3px; font-size: 15px; border-width: 2px; border-radius: 12px; }
+  .rowlabel { font-size: 12px; margin: 6px 0 2px 0; }
+
+  /* big white card */
+  .card { padding: 14px 10px; border-radius: 20px; margin-bottom: 12px; }
+
+  /* reading */
+  .pic { width: 150px; height: 150px; }
+  .word { font-size: 48px; }
+  .sentence { font-size: 27px; padding: 12px 4px; }
+
+  /* math (and generic quiz) question + answer tiles */
+  .question { font-size: 44px; margin: 4px 0 12px 0; }
+  .answer { width: 84px; height: 64px; line-height: 64px; margin: 5px 6px; font-size: 32px; border-radius: 16px; }
+
+  /* colour swatches */
+  .swatch { width: 88px; height: 88px; margin: 7px; border-radius: 16px; }
+
+  /* next / feedback / hint */
+  .next { padding: 13px 30px; font-size: 22px; border-radius: 16px; }
+  .feedback { font-size: 26px; height: 34px; }
+  .hint { font-size: 13px; margin-top: 12px; }
+}
