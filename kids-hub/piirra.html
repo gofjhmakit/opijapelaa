@@ -91,6 +91,35 @@
   #gal .item img { width: 132px; }
   #dback { padding: 7px 12px; font-size: 15px; top: 8px; left: 8px; }
 }
+#gal .tip { color: #cfd3f2; font-size: 16px; margin: 0 0 6px 0; }
+
+/* big single-picture viewer (lightbox) */
+#big {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+  background: rgba(20,16,30,0.96); z-index: 100000; display: none;
+}
+#big img {
+  position: absolute; left: 50%; top: 44%;
+  -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%);
+  max-width: 88%; max-height: 70%; background: #fff; border: 6px solid #fff; border-radius: 12px;
+}
+#big .nav {
+  position: absolute; top: 42%; -webkit-transform: translateY(-50%); transform: translateY(-50%);
+  width: 54px; height: 76px; border-radius: 14px; border: none;
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 32px; font-weight: 800;
+}
+#big .nav.prev { left: 10px; } #big .nav.next { right: 10px; }
+#big .bar2 { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; }
+#big .b2 {
+  display: inline-block; margin: 0 5px; padding: 13px 20px; border-radius: 14px; border: none;
+  font-size: 19px; font-weight: 800; color: #fff; background: #495057;
+}
+#big .b2.save { background: #2f9e44; } #big .b2.del { background: #e03131; }
+#toast {
+  position: fixed; left: 50%; top: 24px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  z-index: 100001; display: none; padding: 12px 22px; border-radius: 14px;
+  background: #212529; color: #fff; font-size: 19px; font-weight: 800; border: 2px solid #ffd43b;
+}
 </style>
 </head>
 <body>
@@ -116,9 +145,22 @@
 
   <div id="gal">
     <h2>Omat kuvat</h2>
+    <p class="tip">Napauta kuvaa isommaksi</p>
     <div class="shelf" id="shelf"></div>
     <button class="close" id="galClose">Takaisin</button>
   </div>
+
+  <div id="big">
+    <button class="nav prev" id="bigPrev">&#8592;</button>
+    <img id="bigImg" src="" alt="">
+    <button class="nav next" id="bigNext">&#8594;</button>
+    <div class="bar2">
+      <button class="b2 save" id="bigSave">&#11015; Kuvarullaan</button>
+      <button class="b2 del" id="bigDel">Poista</button>
+      <button class="b2" id="bigClose">Takaisin</button>
+    </div>
+  </div>
+  <div id="toast"></div>
 </div>
 
 <script src="celebrate.js"></script>
@@ -352,17 +394,19 @@
   function saveGal(arr) {
     try { window.localStorage.setItem(GKEY, JSON.stringify(arr)); } catch (e) {}
   }
-  function thumb() {
-    /* downscale to keep localStorage small on the old device */
+  /* export the drawing at a good size (cap width 900 so the gallery stays in
+     localStorage, but big enough for the full-screen view + saving to the device) */
+  function exportData() {
+    if (W <= 900) { try { return pad.toDataURL(); } catch (e) { return null; } }
     var t = document.createElement("canvas");
-    t.width = 480; t.height = Math.round(480 * H / W);
+    t.width = 900; t.height = Math.round(900 * H / W);
     var tc = t.getContext("2d");
     tc.fillStyle = "#ffffff"; tc.fillRect(0, 0, t.width, t.height);
     tc.drawImage(pad, 0, 0, t.width, t.height);
     try { return t.toDataURL(); } catch (e) { return null; }
   }
   function saveDrawing() {
-    var data = thumb();
+    var data = exportData();
     if (!data) { return; }
     var arr = loadGal();
     arr.push(data);
@@ -383,6 +427,7 @@
       (function (idx) {
         var it = document.createElement("div"); it.className = "item";
         var im = document.createElement("img"); im.src = arr[idx];
+        im.onclick = function () { openBig(idx); };   /* tap a picture to view it big */
         var del = document.createElement("button"); del.className = "del";
         del.innerHTML = "Poista";
         del.onclick = function () { var a = loadGal(); a.splice(idx, 1); saveGal(a); renderGallery(); };
@@ -394,6 +439,53 @@
   function openGallery() { renderGallery(); document.getElementById("gal").style.display = "block"; }
   function closeGallery() { document.getElementById("gal").style.display = "none"; }
 
+  /* ---------- big single-picture viewer (lightbox) ---------- */
+  var bigIdx = 0;
+  function showBig() {
+    var arr = loadGal();
+    if (!arr.length) { closeBig(); return; }
+    if (bigIdx < 0) { bigIdx = 0; }
+    if (bigIdx >= arr.length) { bigIdx = arr.length - 1; }
+    document.getElementById("bigImg").src = arr[bigIdx];
+  }
+  function openBig(idx) { bigIdx = idx; document.getElementById("big").style.display = "block"; showBig(); }
+  function closeBig() { document.getElementById("big").style.display = "none"; }
+  function bigGo(dir) {
+    var arr = loadGal(); if (!arr.length) { closeBig(); return; }
+    bigIdx = (bigIdx + dir + arr.length) % arr.length; showBig();
+  }
+  function bigDelete() {
+    var arr = loadGal(); if (!arr.length) { closeBig(); return; }
+    arr.splice(bigIdx, 1); saveGal(arr); renderGallery();
+    if (!arr.length) { closeBig(); return; }
+    showBig();
+  }
+
+  /* ---------- save a picture to the device's picture roll ----------
+     In the offline app a tiny native bridge (window.KidsDraw) writes the PNG to
+     the device gallery; in a plain browser we fall back to a normal download. */
+  function flashMsg(t) {
+    var el = document.getElementById("toast");
+    el.innerHTML = t; el.style.display = "block";
+    setTimeout(function () { el.style.display = "none"; }, 1800);
+  }
+  function saveToDevice(data) {
+    if (!data) { return; }
+    try {
+      if (window.KidsDraw && typeof window.KidsDraw.saveImage === "function") {
+        var ok = window.KidsDraw.saveImage(data);
+        flashMsg(ok === false ? "Salli tallennus ja yritä uudelleen" : "Tallennettu kuvarullaan!");
+        return;
+      }
+    } catch (e) {}
+    try {
+      var a = document.createElement("a");
+      a.href = data; a.download = "piirros.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      flashMsg("Ladattu!");
+    } catch (e2) { flashMsg("Tallennus ei onnistunut."); }
+  }
+
   /* ---------- wire up ---------- */
   buildSwatches();
   buildPens();
@@ -403,6 +495,11 @@
   document.getElementById("save").onclick = saveDrawing;
   document.getElementById("open").onclick = openGallery;
   document.getElementById("galClose").onclick = closeGallery;
+  document.getElementById("bigPrev").onclick = function () { bigGo(-1); };
+  document.getElementById("bigNext").onclick = function () { bigGo(1); };
+  document.getElementById("bigDel").onclick = bigDelete;
+  document.getElementById("bigClose").onclick = closeBig;
+  document.getElementById("bigSave").onclick = function () { var arr = loadGal(); saveToDevice(arr[bigIdx]); };
 
   fitPad();        /* grow the pad to fill the space (tools now exist to measure) */
   snapshot();      /* baseline blank state at the fitted size (undo-able first stroke) */

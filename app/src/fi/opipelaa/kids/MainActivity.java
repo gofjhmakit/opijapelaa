@@ -1,13 +1,18 @@
 package fi.opipelaa.kids;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.FileOutputStream;
 
 /**
  * "Opi ja pelaa" — a tiny fullscreen WebView wrapper that shows the offline
@@ -37,6 +42,11 @@ public class MainActivity extends Activity {
 
         // keep every link inside this WebView (never spawn the browser)
         web.setWebViewClient(new WebViewClient());
+
+        // bridge so the drawing app can save a picture to the device gallery.
+        // On API 16 every public method is exposed (no @JavascriptInterface needed);
+        // the content is our own offline HTML so there is no untrusted-JS risk.
+        web.addJavascriptInterface(new KidsDraw(this), "KidsDraw");
 
         // Default to the Hub; honor an incoming file:// link only if it points
         // into our own kids-hub folder (e.g. the old browser bookmark icon).
@@ -82,6 +92,34 @@ public class MainActivity extends Activity {
             web.goBack();
         } else {
             super.onBackPressed();
+        }
+    }
+
+    /** Writes a PNG data-URL from the drawing app to the SD card's Pictures folder
+     *  and asks the media scanner to index it, so it shows up in the Gallery. */
+    public static class KidsDraw {
+        private final Context ctx;
+        public KidsDraw(Context c) { ctx = c; }
+        public boolean saveImage(String dataUrl) {
+            try {
+                int comma = dataUrl.indexOf(',');
+                String b64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File("/storage/sdcard1/Pictures/OpiPiirrokset");
+                if (!dir.exists()) { dir.mkdirs(); }
+                File f = new File(dir, "piirros_" + System.currentTimeMillis() + ".png");
+                FileOutputStream fos = new FileOutputStream(f);
+                fos.write(bytes);
+                fos.close();
+                try {
+                    Intent scan = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
+                    scan.setData(Uri.fromFile(f));
+                    ctx.sendBroadcast(scan);
+                } catch (Throwable t) {}
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
         }
     }
 }

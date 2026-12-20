@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build + sign the "Opi ja pelaa" APK using the already-installed toolchain.
 set -e
-cd /Users/hermanni.makitalo/Projects/randoms/acer/app
+cd "$(cd "$(dirname "$0")" && pwd)"
 
 SDK=/opt/homebrew/share/android-commandlinetools
 BT="$SDK/build-tools/36.0.0"
