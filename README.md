@@ -1,8 +1,8 @@
 # Opi ja pelaa 🎓
 
-**Offline Finnish learning games for young children** — twelve small, calm activities
-(reading, math, telling time, opposites, colours, counting and more) that run entirely
-from local files with **no internet, no accounts, no ads, and no tracking**.
+**Offline Finnish learning games for young children** — twenty-one small, calm activities
+(reading, math, telling time, opposites, colours, counting, rhymes, drawing and more) that run
+entirely from local files with **no internet, no accounts, no ads, and no tracking**.
 
 It was built to breathe new life into an ancient Android 4.1 tablet as an offline learning
 toy for a 5‑year‑old, so every page is deliberately lightweight and works on a very old
@@ -31,6 +31,15 @@ All in Finnish, all pure offline:
 | **Kirjaimet** | Alphabet order (Finnish A–Ö) |
 | **Viikonpäivät** | Days of the week |
 | **Tavut** | Counting syllables |
+| **Kuuluu joukkoon** | Odd-one-out — which word doesn't belong with the others |
+| **Mikä on...?** | Guess-the-thing riddles from short Finnish clues |
+| **Riimit** | Rhyming — pick the word that rhymes |
+| **Yhdyssanat** | Compound words — join two words into one (jää + karhu → jääkarhu) |
+| **Synonyymit** | Synonyms — words that mean the same thing |
+| **Tähtikuviot** | Constellations — connect the numbered stars into a picture |
+| **Totta vai tarua?** | True or false — simple statements to judge |
+| **Eläinten poikaset** | Animal babies — match a grown animal to its young (both directions) |
+| **Piirrä** | A free‑drawing sketchpad: colours, brush sizes and fun pens (rainbow, dots, stars), an undo, a saved‑pictures gallery with a big full‑screen view, and **save to the device's photo gallery** |
 
 Correct answers get a little confetti burst, a short fanfare, and rotating Finnish praise.
 
@@ -81,7 +90,7 @@ All game **data and logic** live in a single source of truth,
 so the test suite exercises the exact code the tablet runs.
 
 ```sh
-node tests/run-tests.js      # zero-dependency test suite (~250k assertions)
+node tests/run-tests.js      # zero-dependency test suite (~390k assertions)
 ```
 
 The tests check every generator (correct answer + 3 distinct in‑range options), content
